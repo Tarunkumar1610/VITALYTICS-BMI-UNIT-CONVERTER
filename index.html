@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="VITALYTICS – Body Metrics & Unit Studio. Precision BMI calculator with animated circular gauge, history & comparison, plus a 6-category unit converter." />
+  <meta name="theme-color" content="#07090d" />
+  <title>VITALYTICS – Body Metrics &amp; Unit Studio</title>
+
+  <!-- Inline SVG Favicon for zero-dependency GitHub Pages compatibility -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307090d'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23a3e635' stroke-opacity='0.45' stroke-width='2'/%3E%3Cpath d='M12 34h10l5-14 8 26 6-16 4 4h7' fill='none' stroke='%23b4ff39' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Animated Futuristic Ambient Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="studio-header glass-panel">
+      <div class="brand-cluster">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="1.5" y="1.5" width="37" height="37" rx="10" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" />
+            <path class="pulse-line" d="M6 21h6l3.5-9.5 5.5 17.5 4.2-11 2.8 3h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-name">VITALYTICS</h1>
+            <span class="studio-badge">STUDIO v2.0</span>
+          </div>
+          <p class="brand-subtitle">Body Metrics &amp; Unit Studio</p>
+        </div>
+      </div>
+
+      <!-- Primary Studio Switcher -->
+      <nav class="studio-nav" aria-label="Studio Modules">
+        <div class="nav-pill-track" role="tablist">
+          <div class="nav-pill-indicator" id="navPillIndicator" aria-hidden="true"></div>
+          <button
+            type="button"
+            role="tab"
+            id="tab-bmi"
+            class="nav-tab is-active"
+            aria-selected="true"
+            aria-controls="panel-bmi"
+            data-module="bmi"
+          >
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21a9 9 0 1 0-9-9" stroke-linecap="round" />
+              <path d="M12 7v5l3 3" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.25" />
+            </svg>
+            <span>BMI Studio</span>
+            <span class="tab-count" id="bmiHistoryBadge" title="Saved BMI records">0</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            id="tab-converter"
+            class="nav-tab"
+            aria-selected="false"
+            aria-controls="panel-converter"
+            data-module="converter"
+          >
+            <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M7 16V4m0 0L3 8m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M17 8v12m0 0 4-4m-4 4-4-4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Unit Studio</span>
+            <span class="tab-count" id="convHistoryBadge" title="Saved conversions">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="header-telemetry" aria-label="Session Status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-label">LOCAL SYNC ACTIVE</span>
+      </div>
+    </header>
+
+    <!-- Main Studio Workspace -->
+    <main class="studio-main">
+      <!-- ==================== MODULE 1: BMI CALCULATOR ==================== -->
+      <section
+        id="panel-bmi"
+        class="module-panel is-active"
+        role="tabpanel"
+        aria-labelledby="tab-bmi"
+      >
+        <div class="bmi-top-grid">
+          <!-- Input Console Card -->
+          <article class="glass-card glow-card bmi-input-card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">BIOMETRIC INPUTS</span>
+                <h2 class="card-title">Body Measurements</h2>
+              </div>
+
+              <!-- Metric / Imperial Switch -->
+              <div class="segmented-control" role="group" aria-label="Measurement System">
+                <button type="button" class="seg-btn is-active" id="btnMetric" data-system="metric" aria-pressed="true">
+                  Metric
+                </button>
+                <button type="button" class="seg-btn" id="btnImperial" data-system="imperial" aria-pressed="false">
+                  Imperial
+                </button>
+              </div>
+            </div>
+
+            <form id="bmiForm" class="bmi-form" novalidate>
+              <!-- Metric Height -->
+              <div class="input-group" id="metricHeightGroup">
+                <div class="input-label-row">
+                  <label for="heightCm" class="field-label">Height</label>
+                  <span class="unit-tag">cm</span>
+                </div>
+                <div class="input-control-wrap">
+                  <input
+                    type="number"
+                    id="heightCm"
+                    class="neon-input mono-num"
+                    min="50"
+                    max="272"
+                    step="0.5"
+                    value="175"
+                    inputmode="decimal"
+                    aria-describedby="heightCmError"
+                  />
+                  <span class="input-suffix">cm</span>
+                </div>
+                <input
+                  type="range"
+                  id="heightCmRange"
+                  class="neon-slider"
+                  min="50"
+                  max="250"
+                  step="0.5"
+                  value="175"
+                  aria-label="Height in centimeters slider"
+                />
+                <p class="field-error" id="heightCmError" role="alert"></p>
+              </div>
+
+              <!-- Imperial Height -->
+              <div class="input-group is-hidden" id="imperialHeightGroup">
+                <div class="input-label-row">
+                  <span class="field-label">Height</span>
+                  <span class="unit-tag">ft &amp; in</span>
+                </div>
+                <div class="dual-input-row">
+                  <div class="input-control-wrap">
+                    <input
+                      type="number"
+                      id="heightFt"
+                      class="neon-input mono-num"
+                      min="1"
+                      max="8"
+                      step="1"
+                      value="5"
+                      inputmode="numeric"
+                      aria-label="Height feet"
+                      aria-describedby="heightImpError"
+                    />
+                    <span class="input-suffix">ft</span>
+                  </div>
+                  <div class="input-control-wrap">
+                    <input
+                      type="number"
+                      id="heightIn"
+                      class="neon-input mono-num"
+                      min="0"
+                      max="11.9"
+                      step="0.5"
+                      value="9"
+                      inputmode="decimal"
+                      aria-label="Height inches"
+                      aria-describedby="heightImpError"
+                    />
+                    <span class="input-suffix">in</span>
+                  </div>
+                </div>
+                <p class="field-error" id="heightImpError" role="alert"></p>
+              </div>
+
+              <!-- Metric Weight -->
+              <div class="input-group" id="metricWeightGroup">
+                <div class="input-label-row">
+                  <label for="weightKg" class="field-label">Weight</label>
+                  <span class="unit-tag">kg</span>
+                </div>
+                <div class="input-control-wrap">
+                  <input
+                    type="number"
+                    id="weightKg"
+                    class="neon-input mono-num"
+                    min="15"
+                    max="450"
+                    step="0.1"
+                    value="70"
+                    inputmode="decimal"
+                    aria-describedby="weightKgError"
+                  />
+                  <span class="input-suffix">kg</span>
+                </div>
+                <input
+                  type="range"
+                  id="weightKgRange"
+                  class="neon-slider"
+                  min="20"
+                  max="220"
+                  step="0.5"
+                  value="70"
+                  aria-label="Weight in kilograms slider"
+                />
+                <p class="field-error" id="weightKgError" role="alert"></p>
+              </div>
+
+              <!-- Imperial Weight -->
+              <div class="input-group is-hidden" id="imperialWeightGroup">
+                <div class="input-label-row">
+                  <label for="weightLbs" class="field-label">Weight</label>
+                  <span class="unit-tag">lbs</span>
+                </div>
+                <div class="input-control-wrap">
+                  <input
+                    type="number"
+                    id="weightLbs"
+                    class="neon-input mono-num"
+                    min="33"
+                    max="992"
+                    step="0.5"
+                    value="154.3"
+                    inputmode="decimal"
+                    aria-describedby="weightLbsError"
+                  />
+                  <span class="input-suffix">lbs</span>
+                </div>
+                <input
+                  type="range"
+                  id="weightLbsRange"
+                  class="neon-slider"
+                  min="45"
+                  max="485"
+                  step="1"
+                  value="154"
+                  aria-label="Weight in pounds slider"
+                />
+                <p class="field-error" id="weightLbsError" role="alert"></p>
+              </div>
+
+              <!-- Optional Snapshot Label -->
+              <div class="input-group compact-group">
+                <div class="input-label-row">
+                  <label for="bmiNote" class="field-label">Snapshot Tag <span class="optional-hint">(optional)</span></label>
+                </div>
+                <input
+                  type="text"
+                  id="bmiNote"
+                  class="neon-input text-input"
+                  maxlength="32"
+                  placeholder="e.g. Morning check-in, Post-cut"
+                />
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveBmiBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                  </svg>
+                  <span>Log Snapshot</span>
+                </button>
+                <button type="button" class="btn btn-ghost" id="resetBmiBtn">
+                  Reset
+                </button>
+              </div>
+            </form>
+          </article>
+
+          <!-- Circular Gauge & Telemetry Card -->
+          <article class="glass-card glow-card bmi-gauge-card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">REAL-TIME TELEMETRY</span>
+                <h2 class="card-title">BMI Index Gauge</h2>
+              </div>
+              <span class="category-pill" id="bmiCategoryBadge">Normal Weight</span>
+            </div>
+
+            <div class="gauge-stage">
+              <svg class="bmi-gauge-svg" viewBox="0 0 260 220" role="img" aria-label="Animated BMI Circular Gauge">
+                <defs>
+                  <linearGradient id="gaugeNeonGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="35%" stop-color="#a3e635" />
+                    <stop offset="68%" stop-color="#facc15" />
+                    <stop offset="100%" stop-color="#fb7185" />
+                  </linearGradient>
+                  <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Background Track Arc (240 deg sweep from 150deg to 390deg) -->
+                <path
+                  id="gaugeTrackArc"
+                  class="gauge-track"
+                  d="M 48 178 A 94 94 0 1 1 212 178"
+                  fill="none"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                />
+
+                <!-- Subtle Colored Spectrum Underlay -->
+                <path
+                  class="gauge-spectrum"
+                  d="M 48 178 A 94 94 0 1 1 212 178"
+                  fill="none"
+                  stroke="url(#gaugeNeonGrad)"
+                  stroke-opacity="0.22"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                />
+
+                <!-- Active Progress Arc -->
+                <path
+                  id="gaugeProgressArc"
+                  class="gauge-progress"
+                  d="M 48 178 A 94 94 0 1 1 212 178"
+                  fill="none"
+                  stroke="#a3e635"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  filter="url(#neonGlow)"
+                />
+
+                <!-- Indicator Dot -->
+                <circle id="gaugeIndicatorDot" cx="130" cy="36" r="7" fill="#ffffff" stroke="#a3e635" stroke-width="3" filter="url(#neonGlow)" />
+
+                <!-- Scale Labels -->
+                <text x="36" y="198" class="gauge-scale-label">10</text>
+                <text x="130" y="22" class="gauge-scale-label" text-anchor="middle">27.5</text>
+                <text x="224" y="198" class="gauge-scale-label" text-anchor="end">45+</text>
+              </svg>
+
+              <div class="gauge-center-readout">
+                <span class="gauge-unit-kicker">BODY MASS INDEX</span>
+                <div class="gauge-value mono-num" id="bmiValueDisplay">22.9</div>
+                <span class="gauge-unit-sub">kg/m²</span>
+              </div>
+            </div>
+
+            <!-- Insight Metrics Row -->
+            <div class="bmi-insights-grid">
+              <div class="insight-tile">
+                <span class="insight-label">Healthy Weight Range</span>
+                <strong class="insight-value mono-num" id="healthyRangeDisplay">56.7 – 76.3 kg</strong>
+              </div>
+              <div class="insight-tile">
+                <span class="insight-label">Target Delta</span>
+                <strong class="insight-value mono-num" id="weightDeltaAdvice">Within optimal zone</strong>
+              </div>
+              <div class="insight-tile">
+                <span class="insight-label">BMI Prime</span>
+                <strong class="insight-value mono-num" id="bmiPrimeDisplay">0.92</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Health Categories Spectrum -->
+        <section class="glass-card categories-card" aria-label="BMI Health Categories">
+          <div class="categories-header">
+            <span class="eyebrow">CLINICAL CLASSIFICATION</span>
+            <span class="categories-caption">WHO Adult Reference Spectrum</span>
+          </div>
+          <div class="categories-grid" id="bmiCategoriesGrid">
+            <div class="category-chip" data-category="underweight">
+              <div class="cat-top">
+                <span class="cat-dot dot-underweight"></span>
+                <span class="cat-name">Underweight</span>
+              </div>
+              <span class="cat-range mono-num">&lt; 18.5</span>
+            </div>
+            <div class="category-chip is-active" data-category="normal">
+              <div class="cat-top">
+                <span class="cat-dot dot-normal"></span>
+                <span class="cat-name">Normal Weight</span>
+              </div>
+              <span class="cat-range mono-num">18.5 – 24.9</span>
+            </div>
+            <div class="category-chip" data-category="overweight">
+              <div class="cat-top">
+                <span class="cat-dot dot-overweight"></span>
+                <span class="cat-name">Overweight</span>
+              </div>
+              <span class="cat-range mono-num">25.0 – 29.9</span>
+            </div>
+            <div class="category-chip" data-category="obese">
+              <div class="cat-top">
+                <span class="cat-dot dot-obese"></span>
+                <span class="cat-name">Obese</span>
+              </div>
+              <span class="cat-range mono-num">&ge; 30.0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Comparison & History Grid -->
+        <div class="bmi-bottom-grid">
+          <!-- Result Comparison Card -->
+          <article class="glass-card glow-card bmi-compare-card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">DELTA ANALYZER</span>
+                <h2 class="card-title">Result Comparison</h2>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline" id="compareLatestBtn" title="Compare two most recent entries">
+                Latest Two
+              </button>
+            </div>
+
+            <div class="compare-selectors">
+              <div class="compare-select-box">
+                <label for="compareSelectA" class="field-label">Baseline (A)</label>
+                <select id="compareSelectA" class="neon-select"></select>
+              </div>
+              <div class="compare-vs" aria-hidden="true">VS</div>
+              <div class="compare-select-box">
+                <label for="compareSelectB" class="field-label">Target (B)</label>
+                <select id="compareSelectB" class="neon-select"></select>
+              </div>
+            </div>
+
+            <div class="compare-results" id="compareResultsBody">
+              <div class="empty-state compact-empty">
+                <p>Log at least <strong>1 snapshot</strong> to compare your live calculation against a saved baseline, or log <strong>2+</strong> to compare records.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- BMI History Card -->
+          <article class="glass-card glow-card bmi-history-card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">PERSISTENT LOG</span>
+                <h2 class="card-title">Calculation History</h2>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger-ghost" id="clearBmiHistoryBtn">
+                Clear All
+              </button>
+            </div>
+
+            <ul class="history-list" id="bmiHistoryList" aria-label="BMI calculation history"></ul>
+            <div class="empty-state" id="bmiHistoryEmpty">
+              <p>No snapshots logged yet. Adjust your measurements and click <strong>Log Snapshot</strong> to store records locally.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 2: UNIT CONVERTER ==================== -->
+      <section
+        id="panel-converter"
+        class="module-panel"
+        role="tabpanel"
+        aria-labelledby="tab-converter"
+        hidden
+      >
+        <!-- Category Pill Bar -->
+        <div class="glass-card category-bar-card">
+          <div class="converter-categories" role="tablist" aria-label="Conversion Categories" id="converterCategoryTabs">
+            <button type="button" class="conv-cat-btn is-active" role="tab" aria-selected="true" data-cat="length">
+              <span class="cat-glyph" aria-hidden="true">↔</span>
+              <span>Length</span>
+            </button>
+            <button type="button" class="conv-cat-btn" role="tab" aria-selected="false" data-cat="weight">
+              <span class="cat-glyph" aria-hidden="true">⚖</span>
+              <span>Weight</span>
+            </button>
+            <button type="button" class="conv-cat-btn" role="tab" aria-selected="false" data-cat="temperature">
+              <span class="cat-glyph" aria-hidden="true">🌡</span>
+              <span>Temperature</span>
+            </button>
+            <button type="button" class="conv-cat-btn" role="tab" aria-selected="false" data-cat="speed">
+              <span class="cat-glyph" aria-hidden="true">⚡</span>
+              <span>Speed</span>
+            </button>
+            <button type="button" class="conv-cat-btn" role="tab" aria-selected="false" data-cat="volume">
+              <span class="cat-glyph" aria-hidden="true">🧪</span>
+              <span>Volume</span>
+            </button>
+            <button type="button" class="conv-cat-btn" role="tab" aria-selected="false" data-cat="time">
+              <span class="cat-glyph" aria-hidden="true">⏱</span>
+              <span>Time</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="converter-main-grid">
+          <!-- Converter Workbench -->
+          <article class="glass-card glow-card converter-workbench-card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">PRECISION ENGINE</span>
+                <h2 class="card-title" id="convCategoryTitle">Length Converter</h2>
+              </div>
+              <div class="quick-presets" id="convQuickPresets" aria-label="Quick presets"></div>
+            </div>
+
+            <div class="converter-stage">
+              <!-- FROM Box -->
+              <div class="conv-io-box">
+                <div class="input-label-row">
+                  <label for="convFromValue" class="field-label">From Value</label>
+                  <span class="unit-tag" id="convFromSymbol">km</span>
+                </div>
+                <input
+                  type="number"
+                  id="convFromValue"
+                  class="neon-input conv-value-input mono-num"
+                  step="any"
+                  value="10"
+                  inputmode="decimal"
+                  aria-describedby="convError"
+                />
+                <label for="convFromUnit" class="sr-only">From Unit</label>
+                <select id="convFromUnit" class="neon-select conv-unit-select"></select>
+              </div>
+
+              <!-- SWAP Button -->
+              <div class="swap-column">
+                <button
+                  type="button"
+                  class="swap-btn"
+                  id="swapUnitsBtn"
+                  aria-label="Swap From and To units"
+                  title="Swap units"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M7 16V4m0 0L3 8m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M17 8v12m0 0 4-4m-4 4-4-4" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- TO Box -->
+              <div class="conv-io-box conv-output-box">
+                <div class="input-label-row">
+                  <span class="field-label">Converted Result</span>
+                  <span class="unit-tag" id="convToSymbol">mi</span>
+                </div>
+                <div class="conv-result-display">
+                  <output id="convToValue" class="conv-result-num mono-num" for="convFromValue convFromUnit convToUnit">6.213712</output>
+                  <button type="button" class="copy-btn" id="copyResultBtn" aria-label="Copy converted result">
+                    <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span id="copyBtnLabel">Copy</span>
+                  </button>
+                </div>
+                <label for="convToUnit" class="sr-only">To Unit</label>
+                <select id="convToUnit" class="neon-select conv-unit-select"></select>
+              </div>
+            </div>
+
+            <p class="field-error conv-error" id="convError" role="alert"></p>
+
+            <!-- Formula Bar & Actions -->
+            <div class="conv-footer-bar">
+              <div class="formula-pill">
+                <span class="formula-label">REFERENCE</span>
+                <code class="formula-code mono-num" id="convFormulaText">1 km = 0.621371 mi</code>
+              </div>
+
+              <div class="conv-actions">
+                <button type="button" class="btn btn-ghost" id="copyEquationBtn">
+                  Copy Equation
+                </button>
+                <button type="button" class="btn btn-primary" id="saveConvBtn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+                  </svg>
+                  <span>Save Conversion</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Multi-Unit Live Matrix -->
+          <article class="glass-card glow-card conv-matrix-card">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow">ALL-UNIT MATRIX</span>
+                <h2 class="card-title">Instant Equivalents</h2>
+              </div>
+              <span class="matrix-hint">Click any tile to copy</span>
+            </div>
+            <div class="matrix-grid" id="convMatrixGrid"></div>
+          </article>
+        </div>
+
+        <!-- Conversion History -->
+        <article class="glass-card glow-card conv-history-card">
+          <div class="card-header">
+            <div>
+              <span class="eyebrow">CONVERSION LOG</span>
+              <h2 class="card-title">Recent Conversions</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger-ghost" id="clearConvHistoryBtn">
+              Clear History
+            </button>
+          </div>
+
+          <ul class="history-list conv-history-list" id="convHistoryList" aria-label="Unit conversion history"></ul>
+          <div class="empty-state" id="convHistoryEmpty">
+            <p>No conversions saved yet. Click <strong>Save Conversion</strong> to archive calculations locally.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="studio-footer">
+      <span>VITALYTICS – Body Metrics &amp; Unit Studio</span>
+      <span class="footer-sep" aria-hidden="true">•</span>
+      <span>Client-side precision • Stored locally in your browser</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/bmi.js" defer></script>
+  <script src="js/converter.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
